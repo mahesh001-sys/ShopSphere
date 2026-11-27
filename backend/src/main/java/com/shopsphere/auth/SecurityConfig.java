@@ -4,7 +4,9 @@ package com.shopsphere.auth;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -48,15 +50,52 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                // Public endpoints
                 .requestMatchers(
                     "/api/auth/**",
                     "/api/health",
                     "/error"
                 ).permitAll()
 
+                // Public product and category browsing
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/products",
+                    "/api/products/**",
+                    "/api/categories",
+                    "/api/categories/**"
+                ).permitAll()
+
+                // Only admins can create, update or delete products/categories
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/products",
+                    "/api/products/**",
+                    "/api/categories",
+                    "/api/categories/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                    HttpMethod.PUT,
+                    "/api/products",
+                    "/api/products/**",
+                    "/api/categories",
+                    "/api/categories/**"
+                ).hasRole("ADMIN")
+
+                .requestMatchers(
+                    HttpMethod.DELETE,
+                    "/api/products",
+                    "/api/products/**",
+                    "/api/categories",
+                    "/api/categories/**"
+                ).hasRole("ADMIN")
+
+                // Admin management endpoints
                 .requestMatchers("/api/admin/**")
                 .hasRole("ADMIN")
 
+                // All remaining endpoints require authentication
                 .anyRequest()
                 .authenticated()
             )
