@@ -7,6 +7,9 @@ import com.shopsphere.cart.Cart;
 import com.shopsphere.cart.CartItem;
 import com.shopsphere.cart.CartRepository;
 import com.shopsphere.exception.ResourceNotFoundException;
+import com.shopsphere.payment.Payment;
+import com.shopsphere.payment.PaymentRepository;
+import com.shopsphere.payment.PaymentStatus;
 import com.shopsphere.product.Product;
 import com.shopsphere.product.ProductRepository;
 
@@ -28,21 +31,25 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final PaymentRepository paymentRepository;
 
     public OrderService(
             OrderRepository orderRepository,
             OrderItemRepository orderItemRepository,
             CartRepository cartRepository,
             UserRepository userRepository,
-            ProductRepository productRepository) {
+            ProductRepository productRepository,
+            PaymentRepository paymentRepository) {
 
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.cartRepository = cartRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
+        this.paymentRepository = paymentRepository;
     }
 
+    // Place a new order
     public OrderResponse placeOrder(
             String email,
             PlaceOrderRequest request) {
@@ -130,6 +137,102 @@ public class OrderService {
         return buildOrderResponse(savedOrder);
     }
 
+    // ADMIN: Get all orders
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAllOrders() {
+
+        return orderRepository
+                .findAllByOrderByCreatedAtDesc()
+                .stream()
+                .map(this::buildOrderResponse)
+                .toList();
+    }
+
+    // ADMIN: Get orders by status
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrdersByStatus(OrderStatus status) {
+
+        return orderRepository
+                .findByStatusOrderByCreatedAtDesc(status)
+                .stream()
+                .map(this::buildOrderResponse)
+                .toList();
+    }
+
+    // ADMIN: Get any order by order number
+    @Transactional(readOnly = true)
+    public OrderResponse getAdminOrderByNumber(String orderNumber) {
+
+        Order order = orderRepository
+                .findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found: " + orderNumber));
+
+        return buildOrderResponse(order);
+    }
+
+    // ADMIN: Update order status
+    public OrderResponse updateOrderStatus(
+            String orderNumber,
+            OrderStatus newStatus) {
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "New order status is required.");
+        }
+
+        Order order = orderRepository
+                .findByOrderNumber(orderNumber)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found: " + orderNumber));
+
+        OrderStatus currentStatus = order.getStatus();
+
+        if (currentStatus == newStatus) {
+            throw new IllegalArgumentException(
+                    "Order is already in " + currentStatus + " status.");
+        }
+
+        boolean validTransition = switch (currentStatus) {
+            case PLACED ->
+                    newStatus == OrderStatus.CONFIRMED
+                            || newStatus == OrderStatus.CANCELLED;
+
+            case CONFIRMED ->
+                    newStatus == OrderStatus.PROCESSING
+                            || newStatus == OrderStatus.CANCELLED;
+
+            case PROCESSING ->
+                    newStatus == OrderStatus.SHIPPED;
+
+            case SHIPPED ->
+                    newStatus == OrderStatus.OUT_FOR_DELIVERY;
+
+            case OUT_FOR_DELIVERY ->
+                    newStatus == OrderStatus.DELIVERED;
+
+            case DELIVERED, CANCELLED -> false;
+        };
+
+        if (!validTransition) {
+            throw new IllegalArgumentException(
+                    "Invalid order status transition from "
+                            + currentStatus + " to " + newStatus + ".");
+        }
+
+        if (newStatus == OrderStatus.CANCELLED) {
+            restoreStock(order);
+            failPendingPayment(order);
+        }
+
+        order.setStatus(newStatus);
+
+        Order updatedOrder = orderRepository.save(order);
+
+        return buildOrderResponse(updatedOrder);
+    }
+
+    // CUSTOMER: Get logged-in user's order history
     @Transactional(readOnly = true)
     public List<OrderResponse> getMyOrders(String email) {
 
@@ -142,6 +245,7 @@ public class OrderService {
                 .toList();
     }
 
+    // CUSTOMER: Get a specific order
     @Transactional(readOnly = true)
     public OrderResponse getOrderByNumber(
             String email,
@@ -158,6 +262,7 @@ public class OrderService {
         return buildOrderResponse(order);
     }
 
+    // CUSTOMER: Cancel an order
     public OrderResponse cancelOrder(
             String email,
             String orderNumber) {
@@ -179,12 +284,33 @@ public class OrderService {
         }
 
         restoreStock(order);
+        failPendingPayment(order);
 
         order.setStatus(OrderStatus.CANCELLED);
 
         return buildOrderResponse(orderRepository.save(order));
     }
 
+    // Mark a pending payment as failed when its order is cancelled.
+    private void failPendingPayment(Order order) {
+
+        paymentRepository.findByOrderId(order.getId())
+                .ifPresent(payment -> {
+
+                    if (payment.getStatus() == PaymentStatus.PENDING) {
+
+                        payment.setStatus(PaymentStatus.FAILED);
+                        payment.setFailureReason("Order cancelled");
+
+                        paymentRepository.save(payment);
+
+                        order.setPaymentStatus(
+                                PaymentStatus.FAILED.name());
+                    }
+                });
+    }
+
+    // Find user by email
     private User findUser(String email) {
 
         return userRepository.findByEmailIgnoreCase(email)
@@ -192,6 +318,7 @@ public class OrderService {
                         "User account not found."));
     }
 
+    // Generate unique order number
     private String generateOrderNumber() {
 
         String orderNumber;
@@ -212,6 +339,7 @@ public class OrderService {
         return orderNumber;
     }
 
+    // Restore product stock after cancellation
     private void restoreStock(Order order) {
 
         for (OrderItem item : order.getItems()) {
@@ -225,6 +353,7 @@ public class OrderService {
         }
     }
 
+    // Build order response
     private OrderResponse buildOrderResponse(Order order) {
 
         List<OrderItemResponse> items = order.getItems()
