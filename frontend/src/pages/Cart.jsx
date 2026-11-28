@@ -50,6 +50,7 @@ function Cart() {
 
     async function fetchCart() {
       if (!isAuthenticated) {
+        setLoading(false)
         return
       }
 
@@ -387,10 +388,10 @@ function Cart() {
               <button
                 type="button"
                 className="cart-checkout-button"
-                disabled
-                title="Checkout will be available in the next development stage."
+                onClick={() => navigate('/checkout')}
+                disabled={cartOperationInProgress || items.length === 0}
               >
-                Checkout Coming Soon
+                Proceed to Checkout
               </button>
 
               <div className="cart-security-note">

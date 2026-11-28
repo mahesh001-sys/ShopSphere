@@ -49,7 +49,7 @@ public class OrderService {
         this.paymentRepository = paymentRepository;
     }
 
-    // Place a new order
+    // CUSTOMER: Place a new order
     public OrderResponse placeOrder(
             String email,
             PlaceOrderRequest request) {
@@ -72,7 +72,7 @@ public class OrderService {
         order.setUser(user);
         order.setStatus(OrderStatus.PLACED);
         order.setPaymentMethod(request.getPaymentMethod());
-        order.setPaymentStatus("PENDING");
+        order.setPaymentStatus(PaymentStatus.PENDING.name());
 
         order.setShippingAddress(request.getShippingAddress());
         order.setShippingCity(request.getShippingCity());
@@ -291,8 +291,13 @@ public class OrderService {
         return buildOrderResponse(orderRepository.save(order));
     }
 
-    // Mark a pending payment as failed when its order is cancelled.
+    // Synchronize pending payment when an order is cancelled.
     private void failPendingPayment(Order order) {
+
+        if (!PaymentStatus.PENDING.name()
+                .equalsIgnoreCase(order.getPaymentStatus())) {
+            return;
+        }
 
         paymentRepository.findByOrderId(order.getId())
                 .ifPresent(payment -> {
@@ -303,11 +308,11 @@ public class OrderService {
                         payment.setFailureReason("Order cancelled");
 
                         paymentRepository.save(payment);
-
-                        order.setPaymentStatus(
-                                PaymentStatus.FAILED.name());
                     }
                 });
+
+        // Update order payment status even when no Payment record exists.
+        order.setPaymentStatus(PaymentStatus.FAILED.name());
     }
 
     // Find user by email
