@@ -1,5 +1,7 @@
 
-package com.shopsphere.auth;
+package com.shopsphere.config;
+
+import com.shopsphere.security.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -50,7 +52,27 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Public endpoints
+                // React frontend and static resources
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/assets/**",
+                    "/favicon.ico",
+                    "/vite.svg",
+                    "/hero.png",
+                    "/login",
+                    "/register",
+                    "/products",
+                    "/products/*",
+                    "/cart",
+                    "/checkout",
+                    "/orders",
+                    "/404",
+                    "/admin",
+                    "/admin/**"
+                ).permitAll()
+
+                // Public backend endpoints
                 .requestMatchers(
                     "/api/auth/**",
                     "/api/health",
@@ -91,11 +113,11 @@ public class SecurityConfig {
                     "/api/categories/**"
                 ).hasRole("ADMIN")
 
-                // Admin management endpoints
+                // Admin backend APIs remain protected
                 .requestMatchers("/api/admin/**")
                 .hasRole("ADMIN")
 
-                // All remaining endpoints require authentication
+                // All remaining backend endpoints require authentication
                 .anyRequest()
                 .authenticated()
             )

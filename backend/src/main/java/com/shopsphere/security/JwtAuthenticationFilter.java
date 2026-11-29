@@ -1,5 +1,4 @@
-
-package com.shopsphere.auth;
+package com.shopsphere.security;
 
 import io.jsonwebtoken.JwtException;
 

@@ -4,7 +4,7 @@ package com.shopsphere.cart;
 import com.shopsphere.auth.Role;
 import com.shopsphere.auth.User;
 import com.shopsphere.auth.UserRepository;
-import com.shopsphere.exception.ResourceNotFoundException;
+import com.shopsphere.common.exception.ResourceNotFoundException;
 import com.shopsphere.product.Product;
 import com.shopsphere.product.ProductRepository;
 

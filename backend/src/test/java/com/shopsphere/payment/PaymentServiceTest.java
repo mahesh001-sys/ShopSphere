@@ -3,7 +3,7 @@ package com.shopsphere.payment;
 
 import com.shopsphere.auth.User;
 import com.shopsphere.auth.UserRepository;
-import com.shopsphere.exception.ResourceNotFoundException;
+import com.shopsphere.common.exception.ResourceNotFoundException;
 import com.shopsphere.order.Order;
 import com.shopsphere.order.OrderRepository;
 import com.shopsphere.order.OrderStatus;

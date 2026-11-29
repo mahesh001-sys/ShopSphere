@@ -6,7 +6,7 @@ import com.shopsphere.auth.UserRepository;
 import com.shopsphere.cart.Cart;
 import com.shopsphere.cart.CartItem;
 import com.shopsphere.cart.CartRepository;
-import com.shopsphere.exception.ResourceNotFoundException;
+import com.shopsphere.common.exception.ResourceNotFoundException;
 import com.shopsphere.payment.Payment;
 import com.shopsphere.payment.PaymentRepository;
 import com.shopsphere.payment.PaymentStatus;

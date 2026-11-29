@@ -1,7 +1,7 @@
 
 package com.shopsphere.category;
 
-import com.shopsphere.exception.ResourceNotFoundException;
+import com.shopsphere.common.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

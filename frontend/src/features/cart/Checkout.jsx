@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { useAuth } from '../context/useAuth'
-import api from '../services/api'
+import { useAuth } from '../../context/useAuth'
+import api from '../../services/api'
 
 import './Checkout.css'
 

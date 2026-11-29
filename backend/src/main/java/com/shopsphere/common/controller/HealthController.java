@@ -1,5 +1,5 @@
 
-package com.shopsphere.controller;
+package com.shopsphere.common.controller;
 
 import com.shopsphere.common.ApiResponse;
 

@@ -3,93 +3,26 @@ import { Navigate, Route, Routes, Link } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-
-import { useAuth } from './context/useAuth'
+import AdminRoute from './components/AdminRoute'
 
 import Home from './pages/Home'
-import Products from './pages/Products'
-import ProductDetails from './pages/ProductDetails'
-import Cart from './pages/Cart'
-import Checkout from './pages/Checkout'
-import Orders from './pages/Orders'
-import Login from './pages/Login'
-import Register from './pages/Register'
 
-import AdminDashboard from './pages/AdminDashboard'
-import AdminProducts from './pages/AdminProducts'
-import AdminCategories from './pages/AdminCategories'
-import AdminOrders from './pages/AdminOrders'
-import AdminPayments from './pages/AdminPayments'
+import Products from './features/products/Products'
+import ProductDetails from './features/products/ProductDetails'
+import AdminProducts from './features/products/AdminProducts'
 
-function AdminRoute() {
-  const { isAuthenticated, isAdmin } = useAuth()
+import Cart from './features/cart/Cart'
+import Checkout from './features/cart/Checkout'
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
+import Orders from './features/orders/Orders'
+import AdminOrders from './features/orders/AdminOrders'
 
-  if (!isAdmin) {
-    return <Navigate to="/" replace />
-  }
+import Login from './features/auth/Login'
+import Register from './features/auth/Register'
 
-  return <AdminDashboard />
-}
-
-function AdminProductsRoute() {
-  const { isAuthenticated, isAdmin } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/" replace />
-  }
-
-  return <AdminProducts />
-}
-
-function AdminCategoriesRoute() {
-  const { isAuthenticated, isAdmin } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/" replace />
-  }
-
-  return <AdminCategories />
-}
-
-function AdminOrdersRoute() {
-  const { isAuthenticated, isAdmin } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/" replace />
-  }
-
-  return <AdminOrders />
-}
-
-function AdminPaymentsRoute() {
-  const { isAuthenticated, isAdmin } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/" replace />
-  }
-
-  return <AdminPayments />
-}
+import AdminDashboard from './features/admin/AdminDashboard'
+import AdminCategories from './features/categories/AdminCategories'
+import AdminPayments from './features/payments/AdminPayments'
 
 function NotFound() {
   return (
@@ -119,11 +52,50 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route path="/admin" element={<AdminRoute />} />
-        <Route path="/admin/products" element={<AdminProductsRoute />} />
-        <Route path="/admin/categories" element={<AdminCategoriesRoute />} />
-        <Route path="/admin/orders" element={<AdminOrdersRoute />} />
-        <Route path="/admin/payments" element={<AdminPaymentsRoute />} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/products"
+          element={
+            <AdminRoute>
+              <AdminProducts />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/categories"
+          element={
+            <AdminRoute>
+              <AdminCategories />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/orders"
+          element={
+            <AdminRoute>
+              <AdminOrders />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/admin/payments"
+          element={
+            <AdminRoute>
+              <AdminPayments />
+            </AdminRoute>
+          }
+        />
 
         <Route path="/404" element={<NotFound />} />
         <Route path="*" element={<Navigate to="/404" replace />} />

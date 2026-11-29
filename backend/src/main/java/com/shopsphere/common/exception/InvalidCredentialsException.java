@@ -1,5 +1,5 @@
 
-package com.shopsphere.exception;
+package com.shopsphere.common.exception;
 
 public class InvalidCredentialsException extends RuntimeException {
 

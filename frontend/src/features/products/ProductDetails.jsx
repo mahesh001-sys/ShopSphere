@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import api from '../services/api'
-import { useAuth } from '../context/useAuth'
+import api from '../../services/api'
+import { useAuth } from '../../context/useAuth'
 import './ProductDetails.css'
 
 const currencyFormatter = new Intl.NumberFormat('en-IN', {

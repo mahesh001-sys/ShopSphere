@@ -1,8 +1,10 @@
 
 package com.shopsphere.auth;
 
-import com.shopsphere.exception.DuplicateResourceException;
-import com.shopsphere.exception.InvalidCredentialsException;
+import com.shopsphere.security.JwtService;
+
+import com.shopsphere.common.exception.DuplicateResourceException;
+import com.shopsphere.common.exception.InvalidCredentialsException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
