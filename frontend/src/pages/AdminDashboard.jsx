@@ -27,6 +27,41 @@ const statusLabels = {
   CANCELLED: 'Cancelled',
 }
 
+const managementLinks = [
+  {
+    title: 'Product Management',
+    description:
+      'Add products, update prices, manage stock and maintain your store catalog.',
+    icon: '📦',
+    path: '/admin/products',
+    action: 'Manage Products',
+  },
+  {
+    title: 'Category Management',
+    description:
+      'Create categories, update descriptions and control category availability.',
+    icon: '🏷️',
+    path: '/admin/categories',
+    action: 'Manage Categories',
+  },
+  {
+    title: 'Order Management',
+    description:
+      'Review customer orders, track payments and manage order fulfillment.',
+    icon: '🛍️',
+    path: '/admin/orders',
+    action: 'Manage Orders',
+  },
+  {
+    title: 'Payment Management',
+    description:
+      'Review transactions, monitor payment statuses and manage simulated payment records.',
+    icon: '💳',
+    path: '/admin/payments',
+    action: 'Manage Payments',
+  },
+]
+
 function AdminDashboard() {
   const [dashboard, setDashboard] = useState({
     products: [],
@@ -196,6 +231,33 @@ function AdminDashboard() {
           ))}
         </section>
 
+        <section className="admin-management-section">
+          <div className="admin-panel-header">
+            <div>
+              <h2>Management Shortcuts</h2>
+              <p>Quick access to your store operations</p>
+            </div>
+          </div>
+
+          <div className="admin-management-grid">
+            {managementLinks.map((item) => (
+              <article className="admin-management-card" key={item.path}>
+                <span className="admin-management-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+
+                <Link to={item.path} className="admin-management-link">
+                  {item.action}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="admin-content-grid">
           <div className="admin-panel admin-orders-panel">
             <div className="admin-panel-header">
@@ -203,6 +265,10 @@ function AdminDashboard() {
                 <h2>Recent Orders</h2>
                 <p>Your latest customer orders</p>
               </div>
+
+              <Link to="/admin/orders" className="admin-management-link">
+                View All <span aria-hidden="true">→</span>
+              </Link>
             </div>
 
             {recentOrders.length === 0 ? (

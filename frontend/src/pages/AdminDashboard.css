@@ -137,6 +137,94 @@
   font-size: 0.82rem;
 }
 
+/* Management shortcuts */
+
+.admin-management-section {
+  margin-bottom: 28px;
+}
+
+.admin-management-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-management-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px;
+  border: 1px solid #e8edf5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(16, 27, 53, 0.035);
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-management-card:hover {
+  transform: translateY(-4px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 28px rgba(16, 27, 53, 0.08);
+}
+
+.admin-management-icon {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 19px;
+  place-items: center;
+  border-radius: 14px;
+  background: #eff6ff;
+  font-size: 1.55rem;
+}
+
+.admin-management-card:nth-child(2) .admin-management-icon {
+  background: #f5f3ff;
+}
+
+.admin-management-card:nth-child(3) .admin-management-icon {
+  background: #ecfdf5;
+}
+
+.admin-management-card h3 {
+  margin: 0 0 9px;
+  color: #101b35;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.admin-management-card > p {
+  flex: 1;
+  margin: 0 0 22px;
+  color: #64748b;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.admin-management-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #2563eb;
+  font-size: 0.87rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.admin-management-link:hover {
+  gap: 14px;
+  color: #1d4ed8;
+}
+
+.admin-management-link:focus-visible,
+.admin-store-link:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 4px;
+}
+
 .admin-content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.9fr);
@@ -157,6 +245,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 23px 24px;
   border-bottom: 1px solid #edf1f7;
 }
@@ -363,6 +452,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .admin-management-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .admin-content-grid {
     grid-template-columns: 1fr;
   }
@@ -408,6 +501,15 @@
 
   .admin-stat-description {
     font-size: 0.73rem;
+  }
+
+  .admin-management-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .admin-management-card {
+    padding: 21px;
   }
 
   .admin-panel-header {
