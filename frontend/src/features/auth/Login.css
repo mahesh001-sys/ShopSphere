@@ -1,3 +1,4 @@
+
 .auth-page {
   min-height: 72vh;
   display: flex;
@@ -60,6 +61,44 @@
 .auth-input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Password show/hide control */
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input-wrapper .auth-input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.password-toggle:hover {
+  color: var(--primary);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.password-toggle svg {
+  display: block;
 }
 
 .auth-submit {

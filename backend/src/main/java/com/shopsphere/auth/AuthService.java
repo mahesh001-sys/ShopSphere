@@ -2,7 +2,6 @@
 package com.shopsphere.auth;
 
 import com.shopsphere.security.JwtService;
-
 import com.shopsphere.common.exception.DuplicateResourceException;
 import com.shopsphere.common.exception.InvalidCredentialsException;
 
@@ -42,13 +41,10 @@ public class AuthService {
 
         user.setFullName(request.getFullName().trim());
         user.setEmail(email);
-
-        // Always store an encrypted password.
         user.setPassword(
                 passwordEncoder.encode(request.getPassword())
         );
 
-        // Public registration always creates a CUSTOMER.
         user.setRole(Role.CUSTOMER);
         user.setActive(true);
 

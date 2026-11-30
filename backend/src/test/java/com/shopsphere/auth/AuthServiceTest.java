@@ -2,7 +2,6 @@
 package com.shopsphere.auth;
 
 import com.shopsphere.security.JwtService;
-
 import com.shopsphere.common.exception.DuplicateResourceException;
 import com.shopsphere.common.exception.InvalidCredentialsException;
 
@@ -106,6 +105,7 @@ class AuthServiceTest {
         );
 
         verify(userRepository, never()).save(any(User.class));
+
         verifyNoInteractions(passwordEncoder, jwtService);
     }
 

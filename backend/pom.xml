@@ -181,7 +181,6 @@
                                     <directory>
                                         ${project.basedir}/../frontend/dist
                                     </directory>
-
                                     <filtering>false</filtering>
                                 </resource>
                             </resources>
@@ -202,7 +201,6 @@
                 <artifactId>maven-compiler-plugin</artifactId>
 
                 <executions>
-
                     <execution>
                         <id>default-compile</id>
                         <phase>compile</phase>
@@ -236,7 +234,6 @@
                             </annotationProcessorPaths>
                         </configuration>
                     </execution>
-
                 </executions>
             </plugin>
 

@@ -153,7 +153,8 @@ function Checkout() {
     setSubmitting(true)
 
     try {
-      const response = await api.post('/orders', {
+      // STEP 1: Create the order.
+      const orderResponse = await api.post('/orders', {
         shippingAddress: form.shippingAddress.trim(),
         shippingCity: form.shippingCity.trim(),
         shippingState: form.shippingState.trim(),
@@ -162,7 +163,7 @@ function Checkout() {
         paymentMethod: form.paymentMethod,
       })
 
-      const order = response?.data
+      const order = orderResponse?.data
 
       if (!order?.orderNumber) {
         throw new Error(
@@ -170,13 +171,59 @@ function Checkout() {
         )
       }
 
-      navigate('/orders', {
-        replace: true,
-        state: {
+      // STEP 2: COD does not require online payment initiation.
+      if (form.paymentMethod === 'COD') {
+        navigate('/orders', {
+          replace: true,
+          state: {
+            orderNumber: order.orderNumber,
+            message: 'Your order has been placed successfully.',
+          },
+        })
+
+        return
+      }
+
+      // STEP 3: Initiate simulated online payment.
+      try {
+        const paymentResponse = await api.post('/payments/initiate', {
           orderNumber: order.orderNumber,
-          message: 'Your order has been placed successfully.',
-        },
-      })
+          paymentMethod: form.paymentMethod,
+        })
+
+        const payment = paymentResponse?.data
+
+        if (!payment?.transactionId) {
+          throw new Error(
+            'Payment transaction could not be created.',
+          )
+        }
+
+        // STEP 4: Confirm the simulated payment.
+        await api.post(
+          `/payments/${encodeURIComponent(payment.transactionId)}/confirm`,
+        )
+
+        // STEP 5: Navigate after successful payment.
+        navigate('/orders', {
+          replace: true,
+          state: {
+            orderNumber: order.orderNumber,
+            message:
+              'Your order has been placed and simulated payment completed successfully.',
+          },
+        })
+      } catch (paymentError) {
+        // The order already exists. Never submit it again automatically.
+        navigate('/orders', {
+          replace: true,
+          state: {
+            orderNumber: order.orderNumber,
+            message:
+              `Your order was placed, but payment could not be completed. ${paymentError.message} Please check your payment status before taking further action.`,
+          },
+        })
+      }
     } catch (err) {
       setError(err.message || 'Unable to place your order.')
     } finally {
@@ -488,7 +535,9 @@ function Checkout() {
                 className="checkout-place-order-button"
                 disabled={submitting || loading || items.length === 0}
               >
-                {submitting ? 'Placing Order...' : 'Place Order'}
+                {submitting
+                  ? 'Processing Order...'
+                  : 'Place Order'}
               </button>
 
               <p className="checkout-secure-note">
