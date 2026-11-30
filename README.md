@@ -476,5 +476,3 @@ From setting up the project and building REST APIs to implementing authenticatio
 I built this project to strengthen my Java full-stack development skills and to have a working application that demonstrates what I have learned.
 
 Thanks for taking the time to explore ShopSphere!
-
-If you find this project useful, feel free to explore the repository.
