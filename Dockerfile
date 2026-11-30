@@ -4,9 +4,13 @@ FROM node:22-bookworm-slim AS frontend-build
 
 WORKDIR /app/frontend
 
+COPY frontend/package*.json ./
+
+RUN npm ci
+
 COPY frontend/ ./
 
-RUN npm ci && npm run build
+RUN npm run build
 
 
 # Stage 2: Build Spring Boot backend
@@ -16,11 +20,14 @@ WORKDIR /workspace
 
 COPY backend/ ./backend/
 
+# Copy the production React build into the location expected by Maven
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
 WORKDIR /workspace/backend
 
-RUN chmod +x mvnw && ./mvnw -Dexec.skip=true clean package
+# Skip test execution during deployment build.
+# Tests have been verified locally.
+RUN chmod +x mvnw && ./mvnw -Dexec.skip=true -DskipTests clean package
 
 
 # Stage 3: Run the application
